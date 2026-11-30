@@ -138,6 +138,8 @@ export default function Insurance() {
                 <Grid container spacing={2} alignItems="flex-start">
                     <Grid item xs={12} md={2}>
                         <TextField
+                            id="insurance-effective-from"
+                            name="effectiveFrom"
                             label="Effective From"
                             type="month"
                             InputLabelProps={{ shrink: true }}
@@ -149,6 +151,8 @@ export default function Insurance() {
                     </Grid>
                     <Grid item xs={12} md={2}>
                         <TextField
+                            id="insurance-effective-to"
+                            name="effectiveTo"
                             label="Effective To"
                             type="month"
                             InputLabelProps={{ shrink: true }}
@@ -160,6 +164,8 @@ export default function Insurance() {
                     </Grid>
                     <Grid item xs={12} md={2}>
                         <TextField
+                            id="insurance-monthly-amount"
+                            name="monthlyAmount"
                             label="Monthly Amount"
                             type="number"
                             inputProps={{ step: '0.01', min: '0' }}
@@ -170,6 +176,8 @@ export default function Insurance() {
                     </Grid>
                     <Grid item xs={12} md={3}>
                         <TextField
+                            id="insurance-notes"
+                            name="notes"
                             label="Notes"
                             value={form.notes}
                             onChange={e => setForm({ ...form, notes: e.target.value })}

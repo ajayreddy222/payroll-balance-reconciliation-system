@@ -67,10 +67,10 @@ export default function Reports() {
       <Typography variant="h4">Reports</Typography>
       <Paper sx={{ p: 2 }}>
         <Grid container spacing={2}>
-          <Grid item xs={12} md={2}><TextField label="Year" type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} fullWidth /></Grid>
-          <Grid item xs={12} md={2}><TextField label="Month" type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} fullWidth /></Grid>
-          <Grid item xs={12} md={2}><TextField label="Quarter" select value={quarter} onChange={(e) => setQuarter(Number(e.target.value))} fullWidth>{[1, 2, 3, 4].map((q) => <MenuItem key={q} value={q}>Q{q}</MenuItem>)}</TextField></Grid>
-          <Grid item xs={12} md={2}><TextField label="Format" select value={format} onChange={(e) => setFormat(e.target.value)} fullWidth><MenuItem value="xlsx">Excel</MenuItem><MenuItem value="pdf">PDF</MenuItem></TextField></Grid>
+          <Grid item xs={12} md={2}><TextField id="report-year" name="year" label="Year" type="number" value={year} onChange={(e) => setYear(Number(e.target.value))} fullWidth /></Grid>
+          <Grid item xs={12} md={2}><TextField id="report-month" name="month" label="Month" type="number" value={month} onChange={(e) => setMonth(Number(e.target.value))} fullWidth /></Grid>
+          <Grid item xs={12} md={2}><TextField id="report-quarter" name="quarter" label="Quarter" select value={quarter} onChange={(e) => setQuarter(Number(e.target.value))} fullWidth>{[1, 2, 3, 4].map((q) => <MenuItem key={q} value={q}>Q{q}</MenuItem>)}</TextField></Grid>
+          <Grid item xs={12} md={2}><TextField id="report-format" name="format" label="Format" select value={format} onChange={(e) => setFormat(e.target.value)} fullWidth><MenuItem value="xlsx">Excel</MenuItem><MenuItem value="pdf">PDF</MenuItem></TextField></Grid>
           <Grid item xs={12}><Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap>
             <Button variant="contained" startIcon={<DownloadIcon />} onClick={() => download(`/reports/monthly?year=${year}&month=${month}&format=${format}`, `monthly-${year}-${month}.${format}`)}>Monthly</Button>
             <Button variant="contained" startIcon={<DownloadIcon />} onClick={() => download(`/reports/quarterly?year=${year}&quarter=${quarter}&format=${format}`, `quarterly-${year}-q${quarter}.${format}`)}>Quarterly</Button>

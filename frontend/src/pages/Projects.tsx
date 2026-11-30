@@ -132,32 +132,32 @@ export default function Projects() {
         </Typography>
         <Grid container spacing={2}>
           <Grid item xs={12} md={3}>
-            <TextField label="Client" value={form.clientName} onChange={(e) => setForm({ ...form, clientName: e.target.value })} fullWidth required />
+            <TextField id="project-client" name="clientName" label="Client" value={form.clientName} onChange={(e) => setForm({ ...form, clientName: e.target.value })} fullWidth required />
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField label="Vendor" value={form.vendorName} onChange={(e) => setForm({ ...form, vendorName: e.target.value })} fullWidth required />
+            <TextField id="project-vendor" name="vendorName" label="Vendor" value={form.vendorName} onChange={(e) => setForm({ ...form, vendorName: e.target.value })} fullWidth required />
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField label="Project Name" value={form.projectName} onChange={(e) => setForm({ ...form, projectName: e.target.value })} fullWidth required />
+            <TextField id="project-name" name="projectName" label="Project Name" value={form.projectName} onChange={(e) => setForm({ ...form, projectName: e.target.value })} fullWidth required />
           </Grid>
           <Grid item xs={12} md={3}>
-            <TextField label="Start Date" type="date" InputLabelProps={{ shrink: true }} value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} fullWidth required />
+            <TextField id="project-start-date" name="startDate" label="Start Date" type="date" InputLabelProps={{ shrink: true }} value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} fullWidth required />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField label="Rate ($)" type="number" value={form.employeeHourlyRate} onChange={(e) => updateRate(Number(e.target.value), form.vendorFeePercentage)} fullWidth required />
+            <TextField id="project-rate" name="employeeHourlyRate" label="Rate ($)" type="number" value={form.employeeHourlyRate} onChange={(e) => updateRate(Number(e.target.value), form.vendorFeePercentage)} fullWidth required />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField label="Vendor Fee %" type="number" value={form.vendorFeePercentage} onChange={(e) => updateRate(form.employeeHourlyRate, Number(e.target.value))} fullWidth />
+            <TextField id="project-vendor-fee" name="vendorFeePercentage" label="Vendor Fee %" type="number" value={form.vendorFeePercentage} onChange={(e) => updateRate(form.employeeHourlyRate, Number(e.target.value))} fullWidth />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField label="80-20 Rate ($)" type="number" value={form.eightyTwentyRate} onChange={(e) => setForm({ ...form, eightyTwentyRate: Number(e.target.value) })} fullWidth
+            <TextField id="project-8020-rate" name="eightyTwentyRate" label="80-20 Rate ($)" type="number" value={form.eightyTwentyRate} onChange={(e) => setForm({ ...form, eightyTwentyRate: Number(e.target.value) })} fullWidth
               helperText="Auto-calculated or enter manually" />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField label="LCA Amount ($)" type="number" value={form.lcaAmount} onChange={(e) => setForm({ ...form, lcaAmount: Number(e.target.value) })} fullWidth />
+            <TextField id="project-lca-amount" name="lcaAmount" label="LCA Amount ($)" type="number" value={form.lcaAmount} onChange={(e) => setForm({ ...form, lcaAmount: Number(e.target.value) })} fullWidth />
           </Grid>
           <Grid item xs={12} md={2}>
-            <TextField label="End Date" type="date" InputLabelProps={{ shrink: true }} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} fullWidth />
+            <TextField id="project-end-date" name="endDate" label="End Date" type="date" InputLabelProps={{ shrink: true }} value={form.endDate} onChange={(e) => setForm({ ...form, endDate: e.target.value })} fullWidth />
           </Grid>
           <Grid item xs={12}>
             <Stack direction="row" spacing={2}>
