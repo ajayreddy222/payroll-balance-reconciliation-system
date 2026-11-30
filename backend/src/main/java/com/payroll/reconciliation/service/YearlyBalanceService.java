@@ -2,6 +2,7 @@ package com.payroll.reconciliation.service;
 
 import com.payroll.reconciliation.entity.MonthlyEntry;
 import com.payroll.reconciliation.entity.YearlyBalance;
+import com.payroll.reconciliation.repository.DirectPaymentRepository;
 import com.payroll.reconciliation.repository.MonthlyEntryRepository;
 import com.payroll.reconciliation.repository.YearlyBalanceRepository;
 import org.springframework.stereotype.Service;
@@ -26,8 +27,9 @@ import java.util.stream.Collectors;
  * <p>Calculation logic:
  * <ul>
  *   <li>Earned Balance = Sum of all monthly balances for that year</li>
+ *   <li>Payments Deducted = Sum of DIRECT_PAYMENT (gross) and FEE_DEDUCTION amounts for that year</li>
  *   <li>Opening Balance = Previous year's ending balance (0 for the first year)</li>
- *   <li>Ending Balance = Opening Balance + Earned Balance</li>
+ *   <li>Ending Balance = Opening Balance + Earned Balance − Payments Deducted</li>
  * </ul>
  * </p>
  *
@@ -38,16 +40,20 @@ public class YearlyBalanceService {
 
     private final MonthlyEntryRepository entries;
     private final YearlyBalanceRepository yearlyBalances;
+    private final DirectPaymentRepository directPayments;
 
     /**
      * Constructs a new YearlyBalanceService with required repositories.
      *
      * @param entries        repository for querying monthly entries
      * @param yearlyBalances repository for yearly balance persistence
+     * @param directPayments repository for querying per-year payment deductions
      */
-    public YearlyBalanceService(MonthlyEntryRepository entries, YearlyBalanceRepository yearlyBalances) {
+    public YearlyBalanceService(MonthlyEntryRepository entries, YearlyBalanceRepository yearlyBalances,
+                                DirectPaymentRepository directPayments) {
         this.entries = entries;
         this.yearlyBalances = yearlyBalances;
+        this.directPayments = directPayments;
     }
 
     /**
@@ -69,7 +75,7 @@ public class YearlyBalanceService {
      */
     @Transactional
     public List<YearlyBalance> recalculate() {
-        // Group monthly balances by year, using TreeMap for natural ordering
+        // Build earned-per-year from monthly entries
         Map<Integer, BigDecimal> earnedByYear = entries.findAllWithProject().stream()
                 .collect(Collectors.groupingBy(
                         e -> e.getMonth().getYear(),
@@ -77,15 +83,26 @@ public class YearlyBalanceService {
                         Collectors.reducing(BigDecimal.ZERO, MonthlyEntry::getMonthlyBalance, BigDecimal::add)
                 ));
 
-        // Calculate carry-forward balances using an atomic upsert to avoid
-        // duplicate-key errors when multiple entries are saved concurrently.
+        // Union in any years that only have payments (no monthly entries).
+        // Without this, a payment-only year would be silently skipped and its
+        // deductions would never reduce the carry-forward.
+        directPayments.findDistinctPaymentYears().forEach(yr -> earnedByYear.putIfAbsent(yr, BigDecimal.ZERO));
+
+        // Keep previously materialized years in the calculation as well. If the last
+        // payment for a payment-only year is deleted, that year must be reset to zero
+        // so its former deduction does not remain in later years' carry-forward.
+        yearlyBalances.findAllBalanceYears().forEach(yr -> earnedByYear.putIfAbsent(yr, BigDecimal.ZERO));
+
+        // Walk years in ascending order (TreeMap guarantees this).
+        // Each year's ending balance = opening + earned − payments_that_year.
         BigDecimal opening = BigDecimal.ZERO;
         for (Map.Entry<Integer, BigDecimal> item : earnedByYear.entrySet()) {
-            BigDecimal earned  = item.getValue();
-            BigDecimal ending  = opening.add(earned);
-            yearlyBalances.upsertByYear(item.getKey(), opening, earned, ending);
+            int year = item.getKey();
+            BigDecimal earned   = item.getValue();
+            BigDecimal payments = directPayments.sumGrossAmountByYear(year);
+            BigDecimal ending   = opening.add(earned).subtract(payments);
+            yearlyBalances.upsertByYear(year, opening, earned, ending);
 
-            // Next year's opening = this year's ending
             opening = ending;
         }
 
