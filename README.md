@@ -134,7 +134,10 @@ payroll-balance-reconciliation-system/
 │       ├── pages/             # Dashboard, Projects, Entries, Payments, Insurance, Reports
 │       ├── components/        # Layout, navigation
 │       └── types/             # TypeScript type definitions
+├── docs/
+│   └── DEPLOYMENT.md          # Production deployment guide (Vercel + Render + Neon)
 ├── docker-compose.yml          # Full-stack Docker deployment
+├── .env.example                # Template for Docker Compose environment variables
 ├── start-app.bat               # Start both services
 ├── stop-app.bat                # Stop both services
 └── README.md
@@ -157,10 +160,12 @@ payroll-balance-reconciliation-system/
 
 **Option A — Local PostgreSQL**
 
+Create the database and a dedicated user, substituting your own username and password:
+
 ```sql
 CREATE DATABASE payroll_reconciliation;
-CREATE USER payroll WITH PASSWORD 'payroll';
-GRANT ALL PRIVILEGES ON DATABASE payroll_reconciliation TO payroll;
+CREATE USER <username> WITH PASSWORD '<password>';
+GRANT ALL PRIVILEGES ON DATABASE payroll_reconciliation TO <username>;
 ```
 
 Flyway creates all tables automatically on first startup.
@@ -171,7 +176,7 @@ Sign up at [neon.tech](https://neon.tech), create a project, and use the connect
 
 ### 2. Backend Configuration
 
-Create `backend/src/main/resources/application-local.yml` (gitignored):
+Create `backend/src/main/resources/application-local.yml` (gitignored) with your database credentials, JWT secret, and initial admin password:
 
 ```yaml
 spring:
@@ -181,7 +186,8 @@ spring:
     password: <password>
 
 app:
-  jwt-secret: <your-jwt-secret>
+  jwt-secret: <long-random-string>
+  admin-initial-password: <your-chosen-password>
 ```
 
 For Neon:
@@ -193,8 +199,11 @@ spring:
     password: <password>
 
 app:
-  jwt-secret: <your-jwt-secret>
+  jwt-secret: <long-random-string>
+  admin-initial-password: <your-chosen-password>
 ```
+
+`admin-initial-password` is only used on the **first startup against a fresh database** to seed the admin account. After that it is never read again — a password change in the database persists across restarts. It is safe to leave the variable set; it is simply ignored once the account exists.
 
 ### 3. Quick Start (Windows)
 
@@ -227,6 +236,21 @@ npm run dev
 | Swagger UI | http://localhost:8080/swagger-ui/index.html |
 
 ### 5. Docker Compose
+
+Copy `.env.example` to `.env` and fill in your values:
+
+```bash
+cp .env.example .env
+```
+
+```env
+SPRING_DATASOURCE_USERNAME=payroll
+SPRING_DATASOURCE_PASSWORD=your-password
+JWT_SECRET=your-long-random-secret
+ADMIN_INITIAL_PASSWORD=your-admin-password
+```
+
+Then start:
 
 ```bash
 docker-compose up --build
@@ -300,11 +324,11 @@ http://localhost:8080/swagger-ui/index.html
 
 ---
 
-## Default Credentials
+## First-Run Setup
 
-| Email | Password | Role |
-|-------|----------|------|
-| admin@payroll.com | admin123 | ADMIN |
+On first startup against an empty database, the app creates an admin account at `admin@payroll.com` using the password set in `app.admin-initial-password` in `application-local.yml` (local dev) or the `ADMIN_INITIAL_PASSWORD` environment variable (Docker / production).
+
+The password is never reset on subsequent restarts — a change in the database persists.
 
 ## License
 
