@@ -58,8 +58,8 @@ export default function Login() {
             <Typography color="text.secondary">Payroll balance reconciliation</Typography>
           </Box>
           {error && <Alert severity="error">{error}</Alert>}
-          <TextField label="Email" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth />
-          <TextField label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} fullWidth />
+          <TextField id="login-email" name="email" label="Email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} fullWidth required />
+          <TextField id="login-password" name="password" label="Password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} fullWidth required />
           <Button type="submit" variant="contained" size="large">Login</Button>
         </Stack>
       </Paper>
