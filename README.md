@@ -108,6 +108,7 @@ Employer Margin         = Employer Gets − You Get
 | V8 | Drop employer_payments, paystubs, adjustments tables; remove other_adjustment from monthly_entries |
 | V9 | Add payment_mode column to direct_payments |
 | V10 | Create insurance_rates table |
+| V11 | Remove sample admin account seeded by V2 |
 
 ---
 
@@ -127,7 +128,7 @@ payroll-balance-reconciliation-system/
 │   └── src/main/resources/
 │       ├── application.yml            # Base configuration
 │       ├── application-local.yml      # Local credentials (gitignored)
-│       └── db/migration/              # Flyway SQL migrations (V1–V10)
+│       └── db/migration/              # Flyway SQL migrations (V1–V11)
 ├── frontend/                   # React SPA
 │   └── src/
 │       ├── api/               # Axios client with JWT interceptor
