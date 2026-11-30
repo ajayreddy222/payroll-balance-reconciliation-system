@@ -169,7 +169,7 @@ export default function Payments() {
 
     const renderModeField = (row: PaymentRow, onChange: (val: string) => void) =>
         row.paymentType !== 'FEE_DEDUCTION' ? (
-            <TextField select label="Payment Mode" value={row.paymentMode} onChange={e => onChange(e.target.value)} fullWidth required size="small">
+            <TextField id="payment-edit-mode" name="paymentMode" select label="Payment Mode" value={row.paymentMode} onChange={e => onChange(e.target.value)} fullWidth required size="small">
                 {(Object.keys(PAYMENT_MODE_LABELS) as PaymentMode[]).map(m => (
                     <MenuItem key={m} value={m}>{PAYMENT_MODE_LABELS[m]}</MenuItem>
                 ))}
@@ -190,13 +190,13 @@ export default function Payments() {
                     <Typography variant="subtitle1" sx={{ mb: 2, fontWeight: 600 }}>Edit Entry</Typography>
                     <Grid container spacing={2} alignItems="flex-start">
                         <Grid item xs={12} md={2}>
-                            <TextField label="Date" type="date" InputLabelProps={{ shrink: true }}
+                            <TextField id="payment-edit-date" name="paymentDate" label="Date" type="date" InputLabelProps={{ shrink: true }}
                                 value={editForm.paymentDate}
                                 onChange={e => setEditForm({ ...editForm, paymentDate: e.target.value })}
                                 fullWidth required />
                         </Grid>
                         <Grid item xs={12} md={2}>
-                            <TextField select label="Type" value={editForm.paymentType}
+                            <TextField id="payment-edit-type" name="paymentType" select label="Type" value={editForm.paymentType}
                                 onChange={e => {
                                     const t = e.target.value as PaymentType;
                                     setEditForm({ ...editForm, paymentType: t, paymentMode: t === 'FEE_DEDUCTION' ? '' : 'ZELLE' });
@@ -212,13 +212,13 @@ export default function Payments() {
                             </Grid>
                         )}
                         <Grid item xs={12} md={2}>
-                            <TextField label="Amount" type="number" inputProps={{ step: '0.01', min: '0' }}
+                            <TextField id="payment-edit-amount" name="amountReceived" label="Amount" type="number" inputProps={{ step: '0.01', min: '0' }}
                                 value={editForm.amountReceived}
                                 onChange={e => setEditForm({ ...editForm, amountReceived: e.target.value })}
                                 fullWidth required helperText={`Gross: ${calcGross(editForm)}`} />
                         </Grid>
                         <Grid item xs={12} md={3}>
-                            <TextField label="Notes" value={editForm.notes}
+                            <TextField id="payment-edit-notes" name="notes" label="Notes" value={editForm.notes}
                                 onChange={e => setEditForm({ ...editForm, notes: e.target.value })}
                                 fullWidth />
                         </Grid>
@@ -244,13 +244,13 @@ export default function Payments() {
                             {idx > 0 && <Divider sx={{ my: 1.5 }} />}
                             <Grid container spacing={1.5} alignItems="flex-start">
                                 <Grid item xs={6} md={1.8}>
-                                    <TextField label="Date" type="date" InputLabelProps={{ shrink: true }}
+                                    <TextField id={`payment-date-${idx}`} name={`payments[${idx}].paymentDate`} label="Date" type="date" InputLabelProps={{ shrink: true }}
                                         value={row.paymentDate} size="small"
                                         onChange={e => updateRow(idx, 'paymentDate', e.target.value)}
                                         fullWidth required />
                                 </Grid>
                                 <Grid item xs={6} md={2}>
-                                    <TextField select label="Type" value={row.paymentType} size="small"
+                                    <TextField id={`payment-type-${idx}`} name={`payments[${idx}].paymentType`} select label="Type" value={row.paymentType} size="small"
                                         onChange={e => updateRow(idx, 'paymentType', e.target.value)}
                                         fullWidth required>
                                         {(Object.keys(PAYMENT_TYPE_LABELS) as PaymentType[]).map(t => (
@@ -260,7 +260,7 @@ export default function Payments() {
                                 </Grid>
                                 {row.paymentType !== 'FEE_DEDUCTION' && (
                                     <Grid item xs={6} md={1.8}>
-                                        <TextField select label="Mode" value={row.paymentMode} size="small"
+                                        <TextField id={`payment-mode-${idx}`} name={`payments[${idx}].paymentMode`} select label="Mode" value={row.paymentMode} size="small"
                                             onChange={e => updateRow(idx, 'paymentMode', e.target.value)}
                                             fullWidth required>
                                             {(Object.keys(PAYMENT_MODE_LABELS) as PaymentMode[]).map(m => (
@@ -270,13 +270,13 @@ export default function Payments() {
                                     </Grid>
                                 )}
                                 <Grid item xs={6} md={1.8}>
-                                    <TextField label="Amount" type="number" inputProps={{ step: '0.01', min: '0' }}
+                                    <TextField id={`payment-amount-${idx}`} name={`payments[${idx}].amountReceived`} label="Amount" type="number" inputProps={{ step: '0.01', min: '0' }}
                                         value={row.amountReceived} size="small"
                                         onChange={e => updateRow(idx, 'amountReceived', e.target.value)}
                                         fullWidth required helperText={`Gross: ${calcGross(row)}`} />
                                 </Grid>
                                 <Grid item xs={6} md={2.5}>
-                                    <TextField label="Notes" value={row.notes} size="small"
+                                    <TextField id={`payment-notes-${idx}`} name={`payments[${idx}].notes`} label="Notes" value={row.notes} size="small"
                                         onChange={e => updateRow(idx, 'notes', e.target.value)}
                                         fullWidth />
                                 </Grid>

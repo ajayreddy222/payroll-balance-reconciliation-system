@@ -171,31 +171,31 @@ export default function Entries() {
                     <Typography variant="subtitle1" sx={{ mb: 1, fontWeight: 600 }}>Edit Entry</Typography>
                     <Grid container spacing={2}>
                         <Grid item xs={12} md={3}>
-                            <TextField select label="Project" value={editForm.projectId}
+                            <TextField id="entry-edit-project" name="projectId" select label="Project" value={editForm.projectId}
                                 onChange={e => chooseProjectEdit(e.target.value)} fullWidth required>
                                 {projects.map(p => <MenuItem key={p.id} value={p.id}>{p.projectName} - {p.vendorName}</MenuItem>)}
                             </TextField>
                         </Grid>
                         <Grid item xs={12} md={2}>
-                            <TextField label="Month" type="month" InputLabelProps={{ shrink: true }}
+                            <TextField id="entry-edit-month" name="month" label="Month" type="month" InputLabelProps={{ shrink: true }}
                                 value={editForm.month}
                                 onChange={e => setEditForm({ ...editForm, month: e.target.value })}
                                 fullWidth required />
                         </Grid>
                         <Grid item xs={12} md={1.5}>
-                            <TextField label="Hours" type="number" value={editForm.hoursWorked}
+                            <TextField id="entry-edit-hours" name="hoursWorked" label="Hours" type="number" value={editForm.hoursWorked}
                                 onChange={e => setEditForm({ ...editForm, hoursWorked: Number(e.target.value) })} fullWidth />
                         </Grid>
                         <Grid item xs={12} md={1.5}>
-                            <TextField label="Rate" type="number" value={editForm.employeeHourlyRate}
+                            <TextField id="entry-edit-rate" name="employeeHourlyRate" label="Rate" type="number" value={editForm.employeeHourlyRate}
                                 onChange={e => setEditForm({ ...editForm, employeeHourlyRate: Number(e.target.value) })} fullWidth />
                         </Grid>
                         <Grid item xs={12} md={1.5}>
-                            <TextField label="Paystub (LCA)" type="number" value={editForm.paystubAmountReceived}
+                            <TextField id="entry-edit-paystub" name="paystubAmountReceived" label="Paystub (LCA)" type="number" value={editForm.paystubAmountReceived}
                                 onChange={e => setEditForm({ ...editForm, paystubAmountReceived: Number(e.target.value) })} fullWidth />
                         </Grid>
                         <Grid item xs={12} md={2.5}>
-                            <TextField label="Notes" value={editForm.notes}
+                            <TextField id="entry-edit-notes" name="notes" label="Notes" value={editForm.notes}
                                 onChange={e => setEditForm({ ...editForm, notes: e.target.value })} fullWidth />
                         </Grid>
                         <Grid item xs={12}>
@@ -220,30 +220,30 @@ export default function Entries() {
                             {idx > 0 && <Divider sx={{ my: 1.5 }} />}
                             <Grid container spacing={1.5} alignItems="center">
                                 <Grid item xs={12} md={3}>
-                                    <TextField select label="Project" value={row.projectId} size="small"
+                                    <TextField id={`entry-project-${idx}`} name={`entries[${idx}].projectId`} select label="Project" value={row.projectId} size="small"
                                         onChange={e => chooseProject(idx, e.target.value)} fullWidth required>
                                         {projects.map(p => <MenuItem key={p.id} value={p.id}>{p.projectName} - {p.vendorName}</MenuItem>)}
                                     </TextField>
                                 </Grid>
                                 <Grid item xs={6} md={1.5}>
-                                    <TextField label="Month" type="month" InputLabelProps={{ shrink: true }}
+                                    <TextField id={`entry-month-${idx}`} name={`entries[${idx}].month`} label="Month" type="month" InputLabelProps={{ shrink: true }}
                                         value={row.month} size="small"
                                         onChange={e => updateRow(idx, 'month', e.target.value)} fullWidth required />
                                 </Grid>
                                 <Grid item xs={6} md={1.3}>
-                                    <TextField label="Hours" type="number" value={row.hoursWorked} size="small"
+                                    <TextField id={`entry-hours-${idx}`} name={`entries[${idx}].hoursWorked`} label="Hours" type="number" value={row.hoursWorked} size="small"
                                         onChange={e => updateRow(idx, 'hoursWorked', Number(e.target.value))} fullWidth />
                                 </Grid>
                                 <Grid item xs={6} md={1.3}>
-                                    <TextField label="Rate" type="number" value={row.employeeHourlyRate} size="small"
+                                    <TextField id={`entry-rate-${idx}`} name={`entries[${idx}].employeeHourlyRate`} label="Rate" type="number" value={row.employeeHourlyRate} size="small"
                                         onChange={e => updateRow(idx, 'employeeHourlyRate', Number(e.target.value))} fullWidth />
                                 </Grid>
                                 <Grid item xs={6} md={1.3}>
-                                    <TextField label="Paystub" type="number" value={row.paystubAmountReceived} size="small"
+                                    <TextField id={`entry-paystub-${idx}`} name={`entries[${idx}].paystubAmountReceived`} label="Paystub" type="number" value={row.paystubAmountReceived} size="small"
                                         onChange={e => updateRow(idx, 'paystubAmountReceived', Number(e.target.value))} fullWidth />
                                 </Grid>
                                 <Grid item xs={12} md={2.5}>
-                                    <TextField label="Notes" value={row.notes} size="small"
+                                    <TextField id={`entry-notes-${idx}`} name={`entries[${idx}].notes`} label="Notes" value={row.notes} size="small"
                                         onChange={e => updateRow(idx, 'notes', e.target.value)} fullWidth />
                                 </Grid>
                                 <Grid item xs={2} md={0.6}>
@@ -269,14 +269,14 @@ export default function Entries() {
             <Paper sx={{ p: 2, overflow: 'auto' }}>
                 <Stack direction="row" spacing={2} sx={{ mb: 2 }} alignItems="center">
                     <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Entries</Typography>
-                    <TextField select label="Year" value={filterYear}
+                    <TextField id="entry-filter-year" name="filterYear" select label="Year" value={filterYear}
                         onChange={e => setFilterYear(e.target.value)} size="small" sx={{ minWidth: 100 }}>
                         <MenuItem value="all">All Years</MenuItem>
                         {[...new Set(entries.map(e => e.month.substring(0, 4)))].sort().reverse().map(y => (
                             <MenuItem key={y} value={y}>{y}</MenuItem>
                         ))}
                     </TextField>
-                    <TextField select label="Project" value={filterProject}
+                    <TextField id="entry-filter-project" name="filterProject" select label="Project" value={filterProject}
                         onChange={e => setFilterProject(e.target.value)} size="small" sx={{ minWidth: 180 }}>
                         <MenuItem value="all">All Projects</MenuItem>
                         {projects.map(p => (
