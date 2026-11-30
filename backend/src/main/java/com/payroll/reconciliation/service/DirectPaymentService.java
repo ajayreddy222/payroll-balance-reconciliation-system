@@ -6,6 +6,7 @@ import com.payroll.reconciliation.dto.DirectPaymentDtos.DirectPaymentResponse;
 import com.payroll.reconciliation.entity.DirectPayment;
 import com.payroll.reconciliation.entity.PaymentType;
 import com.payroll.reconciliation.repository.DirectPaymentRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,14 +33,18 @@ public class DirectPaymentService {
     private static final BigDecimal NET_RATE = new BigDecimal("0.80");
 
     private final DirectPaymentRepository repository;
+    private final YearlyBalanceService yearlyBalanceService;
 
     /**
-     * Constructs the service with the required repository.
+     * Constructs the service with the required repository and yearly balance service.
      *
-     * @param repository the direct payment repository
+     * @param repository          the direct payment repository
+     * @param yearlyBalanceService yearly balance recalculation service
      */
-    public DirectPaymentService(DirectPaymentRepository repository) {
+    public DirectPaymentService(DirectPaymentRepository repository,
+                                @Lazy YearlyBalanceService yearlyBalanceService) {
         this.repository = repository;
+        this.yearlyBalanceService = yearlyBalanceService;
     }
 
     /**
@@ -53,7 +58,7 @@ public class DirectPaymentService {
     }
 
     /**
-     * Creates a single payment entry.
+     * Creates a single payment entry and recalculates yearly balances.
      *
      * @param request the payment request
      * @return the saved payment response
@@ -62,28 +67,32 @@ public class DirectPaymentService {
     public DirectPaymentResponse create(DirectPaymentRequest request) {
         DirectPayment payment = new DirectPayment();
         apply(payment, request);
-        return toResponse(repository.save(payment));
+        DirectPaymentResponse response = toResponse(repository.save(payment));
+        yearlyBalanceService.recalculate();
+        return response;
     }
 
     /**
-     * Creates multiple payment entries in a single transaction.
+     * Creates multiple payment entries in a single transaction and recalculates yearly balances.
      *
      * @param batchRequest the batch request
      * @return list of saved payment responses
      */
     @Transactional
     public List<DirectPaymentResponse> createBatch(DirectPaymentBatchRequest batchRequest) {
-        return batchRequest.payments().stream()
+        List<DirectPaymentResponse> responses = batchRequest.payments().stream()
                 .map(request -> {
                     DirectPayment payment = new DirectPayment();
                     apply(payment, request);
                     return toResponse(repository.save(payment));
                 })
                 .toList();
+        yearlyBalanceService.recalculate();
+        return responses;
     }
 
     /**
-     * Updates an existing payment entry by ID.
+     * Updates an existing payment entry by ID and recalculates yearly balances.
      *
      * @param id      the ID to update
      * @param request the updated data
@@ -93,17 +102,20 @@ public class DirectPaymentService {
     public DirectPaymentResponse update(Long id, DirectPaymentRequest request) {
         DirectPayment payment = repository.findById(id).orElseThrow();
         apply(payment, request);
-        return toResponse(repository.save(payment));
+        DirectPaymentResponse response = toResponse(repository.save(payment));
+        yearlyBalanceService.recalculate();
+        return response;
     }
 
     /**
-     * Deletes a payment entry by ID.
+     * Deletes a payment entry by ID and recalculates yearly balances.
      *
      * @param id the ID to delete
      */
     @Transactional
     public void delete(Long id) {
         repository.deleteById(id);
+        yearlyBalanceService.recalculate();
     }
 
     /**

@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -26,11 +27,19 @@ public interface YearlyBalanceRepository extends JpaRepository<YearlyBalance, Lo
     Optional<YearlyBalance> findByBalanceYear(Integer balanceYear);
 
     /**
+     * Finds the years with persisted balances, including years whose source entries were removed.
+     *
+     * @return all persisted balance years
+     */
+    @Query("SELECT balance.balanceYear FROM YearlyBalance balance ORDER BY balance.balanceYear")
+    List<Integer> findAllBalanceYears();
+
+    /**
      * Atomically inserts or updates the yearly balance for the given year.
      * Uses PostgreSQL ON CONFLICT DO UPDATE to prevent duplicate-key errors
      * when multiple requests recalculate balances concurrently.
      *
-     * @param balanceYear    the calendar year
+     * @param year    the calendar year
      * @param openingBalance carry-forward from the previous year
      * @param earnedBalance  sum of monthly balances for this year
      * @param endingBalance  opening + earned
